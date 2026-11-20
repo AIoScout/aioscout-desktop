@@ -69,7 +69,10 @@ body {
   overflow: hidden;
 }
 
-/* ── Top bar ─────────────────────────────────────────────── */
+/* ── Top bar (merged title bar) ──────────────────────────── */
+/* The topbar is the window's drag region; the native controls float over
+   it (mac traffic lights at the left, win/linux overlay at the right).
+   Interactive elements opt back out of dragging. */
 .topbar {
   display: flex;
   align-items: center;
@@ -79,6 +82,26 @@ body {
   background: var(--canvas);
   border-bottom: 1px solid var(--hairline);
   flex: none;
+  -webkit-app-region: drag;
+}
+
+.topbar button,
+.topbar .status-chip {
+  -webkit-app-region: no-drag;
+}
+
+/* macOS: keep the wordmark clear of the traffic lights (x:16 + ~52px). */
+body[data-platform='darwin'] .topbar {
+  padding-left: 88px;
+}
+
+/* Windows/Linux: keep the status cluster clear of the Window Controls
+   Overlay. env(titlebar-area-*) describe the draggable region next to the
+   controls; the fallback keeps the padding at 0 where they are absent. */
+body:not([data-platform='darwin']) .topbar {
+  padding-right: calc(
+    100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)
+  );
 }
 
 /* ── Wordmark with icon ─────────────────────────────────── */

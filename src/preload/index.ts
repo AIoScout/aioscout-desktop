@@ -32,7 +32,11 @@ const api = {
     },
     quit(): Promise<boolean> {
       return ipcRenderer.invoke(IPC.AppQuit);
-    }
+    },
+    // Platform for title-bar CSS decisions (mac traffic-light inset vs
+    // win/linux Window Controls Overlay). Sandboxed preloads keep a
+    // polyfilled `process` with this field.
+    platform: process.platform
   },
   models: {
     list(): Promise<ModelMeta[]> {

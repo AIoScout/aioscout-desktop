@@ -10,6 +10,17 @@ import { AppSettings, PageId, Rect } from '../shared/types';
 
 const HIDE_MIXLY_HOME_CSS = '[m-id="home-btn"]{display:none!important}';
 
+// Win/Linux Window Controls Overlay colors, matched to the shell tokens
+// (topbar bg = --canvas, symbols = --ink; 56px = .topbar height).
+function titleBarOverlayColors() {
+  const dark = nativeTheme.shouldUseDarkColors;
+  return {
+    color: dark ? '#191b1e' : '#ffffff',
+    symbolColor: dark ? '#f2f2f0' : '#1a1c1c',
+    height: 56
+  };
+}
+
 export class WindowManager {
   readonly main: BrowserWindow;
   private coding: WebContentsView | null = null;
@@ -18,12 +29,20 @@ export class WindowManager {
   private bounds: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
   constructor() {
+    // One merged title bar: the shell's topbar doubles as the drag region.
+    // mac keeps the native traffic lights (hiddenInset); win/linux draw the
+    // native Window Controls Overlay over the bar's right end.
+    const isMac = process.platform === 'darwin';
     this.main = new BrowserWindow({
       width: 1440,
       height: 900,
       minWidth: 1200,
       minHeight: 760,
       title: 'AIoScout',
+      titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
+      ...(isMac
+        ? { trafficLightPosition: { x: 16, y: 20 } }
+        : { titleBarOverlay: titleBarOverlayColors() }),
       backgroundColor: nativeTheme.shouldUseDarkColors ? '#101214' : '#f9f9f8',
       webPreferences: {
         // Shell renderer: isolated + sandboxed, talks to main via preload only.
@@ -33,6 +52,17 @@ export class WindowManager {
         sandbox: true
       }
     });
+    if (!isMac) {
+      // Overlay colors must follow the system theme like the shell tokens do.
+      nativeTheme.on('updated', () => {
+        if (this.main.isDestroyed()) return;
+        try {
+          this.main.setTitleBarOverlay(titleBarOverlayColors());
+        } catch {
+          /* window gone */
+        }
+      });
+    }
     this.main.webContents.setWindowOpenHandler(({ url }) => {
       shell.openExternal(url);
       return { action: 'deny' };

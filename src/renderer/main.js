@@ -23,6 +23,10 @@ const els = {
   codingCopy: document.getElementById('coding-phase-copy')
 };
 
+// Platform flag for title-bar CSS (mac traffic-light inset vs win/linux
+// overlay inset). Set before first paint of the merged bar where possible.
+document.body.dataset.platform = window.aioscout.app.platform;
+
 const PHASE_COPY = {
   spawning: 'Starting the Python training engine…',
   'starting-python': 'Starting the Python training engine…',
