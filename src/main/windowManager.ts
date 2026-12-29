@@ -13,10 +13,9 @@ const HIDE_MIXLY_HOME_CSS = '[m-id="home-btn"]{display:none!important}';
 // Win/Linux Window Controls Overlay colors, matched to the shell tokens
 // (topbar bg = --canvas, symbols = --ink; 56px = .topbar height).
 function titleBarOverlayColors() {
-  const dark = nativeTheme.shouldUseDarkColors;
   return {
-    color: dark ? '#191b1e' : '#ffffff',
-    symbolColor: dark ? '#f2f2f0' : '#1a1c1c',
+    color: '#efeef8',
+    symbolColor: '#1a1c1c',
     height: 56
   };
 }
@@ -43,7 +42,7 @@ export class WindowManager {
       ...(isMac
         ? { trafficLightPosition: { x: 16, y: 20 } }
         : { titleBarOverlay: titleBarOverlayColors() }),
-      backgroundColor: nativeTheme.shouldUseDarkColors ? '#101214' : '#f9f9f8',
+      backgroundColor: '#efeef8',
       webPreferences: {
         // Shell renderer: isolated + sandboxed, talks to main via preload only.
         preload: path.join(__dirname, '../preload/index.js'),
