@@ -680,7 +680,7 @@ body {
 
 /* Top bar */
 .topbar {
-  height: 56px;
+  height: 60px !important;
   background: #efeef8 !important;
   border-bottom: 0 !important;
   padding: 0 24px !important;
@@ -695,10 +695,12 @@ body[data-platform='darwin'] .topbar {
 
 .wordmark-btn {
   color: #5b5ba8 !important;
+  height: 38px !important;
   gap: 9px !important;
-  border-radius: 10px !important;
-  padding: 4px 8px !important;
-  margin-left: -8px;
+  border-radius: 12px !important;
+  padding: 0 10px !important;
+  margin-left: -10px;
+  transition: background-color 0.14s ease;
 }
 .wordmark-btn:hover {
   background: #ffffff;
@@ -715,13 +717,13 @@ body[data-platform='darwin'] .topbar {
   color: #1a1c1c !important;
 }
 
-/* Navigation segmented pill control */
+/* Navigation segmented pill control (unified 38px height) */
 .nav {
-  height: auto !important;
+  height: 38px !important;
   background: #ffffff !important;
-  border-radius: 14px !important;
-  padding: 4px !important;
-  gap: 4px !important;
+  border-radius: 13px !important;
+  padding: 3px !important;
+  gap: 3px !important;
   align-items: center;
 }
 .nav .nav-link {
@@ -735,6 +737,7 @@ body[data-platform='darwin'] .topbar {
   font-weight: 600 !important;
   color: #47478c !important;
   background: transparent !important;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 .nav .nav-link:hover {
   background: #efeef8 !important;
@@ -745,43 +748,49 @@ body[data-platform='darwin'] .topbar {
   color: #ffffff !important;
 }
 
-/* Status chips & Licenses button */
+/* Status chips & Licenses button (unified 38px height -> 11px top/bottom breathing room) */
 .status-cluster {
-  gap: 12px !important;
+  gap: 10px !important;
   align-items: center;
 }
 #nav-licenses {
-  height: 36px !important;
+  height: 38px !important;
   padding: 0 14px !important;
   border: 0 !important;
   border-radius: 12px !important;
   background: #ffffff !important;
   color: #47478c !important;
-  font-size: 12px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 #nav-licenses:hover {
   background: #d9d8ee !important;
   color: #1a1c1c !important;
 }
 .status-chip {
-  min-width: 118px !important;
+  height: 38px !important;
+  min-width: 124px !important;
   background: #ffffff !important;
   border-radius: 12px !important;
-  padding: 6px 12px !important;
+  padding: 4px 12px !important;
+  justify-content: center !important;
   gap: 1px !important;
 }
 .status-chip .eyebrow {
   text-transform: none !important;
   letter-spacing: 0 !important;
-  font-size: 11px !important;
+  font-size: 10.5px !important;
+  line-height: 1.2 !important;
   font-weight: 500 !important;
   color: #5e5b6d !important;
 }
 .status-line {
   font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
   color: #1a1c1c !important;
 }
 .dot {
@@ -789,14 +798,14 @@ body[data-platform='darwin'] .topbar {
   background: #d9d8ee !important;
 }
 .status-chip[data-state='ready'] .dot {
-  background: #5b5ba8 !important;
+  background: #3f8c78 !important;
 }
 .status-chip[data-state='starting'] .dot,
 .status-chip[data-state='restarting'] .dot {
   background: #f58331 !important;
 }
 .status-chip[data-state='failed'] .dot {
-  background: #b3261e !important;
+  background: #b55763 !important;
 }
 
 /* Buttons */
@@ -871,21 +880,24 @@ body[data-platform='darwin'] .topbar {
   letter-spacing: -0.02em !important;
 }
 .index-subtitle {
+  max-width: 540px !important;
   font-size: 16px !important;
   color: #5e5b6d !important;
+  text-wrap: balance;
 }
 .index-cards {
-  gap: 20px !important;
-  margin-top: 24px !important;
+  gap: 24px !important;
+  margin-top: 28px !important;
 }
 .index-card {
-  width: 280px !important;
+  width: 300px !important;
   background: #ffffff !important;
   border: 0 !important;
-  border-radius: 24px !important;
-  padding: 28px !important;
-  box-shadow: none !important;
+  border-radius: 26px !important;
+  padding: 30px !important;
+  box-shadow: inset 0 0 0 1.5px #e3e2ec !important;
   gap: 10px !important;
+  transition: background-color 0.14s ease, transform 0.14s ease;
 }
 .index-card h3 {
   font-size: 20px !important;
@@ -899,6 +911,7 @@ body[data-platform='darwin'] .topbar {
 }
 #card-training {
   background: #5b5ba8 !important;
+  box-shadow: none !important;
 }
 #card-training .eyebrow {
   color: #efeef8 !important;

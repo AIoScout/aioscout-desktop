@@ -16,7 +16,7 @@ function titleBarOverlayColors() {
   return {
     color: '#efeef8',
     symbolColor: '#1a1c1c',
-    height: 56
+    height: 60
   };
 }
 
@@ -40,7 +40,7 @@ export class WindowManager {
       title: 'AIoScout',
       titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
       ...(isMac
-        ? { trafficLightPosition: { x: 16, y: 20 } }
+        ? { trafficLightPosition: { x: 16, y: 22 } }
         : { titleBarOverlay: titleBarOverlayColors() }),
       backgroundColor: '#efeef8',
       webPreferences: {
@@ -136,7 +136,8 @@ export class WindowManager {
             user: {
               language: settings.language,
               languageAuto: false,
-              theme: 'auto' // follow the system theme, like the shell
+              theme: 'light',
+              blockRenderer: 'zelos'
             }
           });
           return view.webContents.executeJavaScript(
