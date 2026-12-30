@@ -20,6 +20,7 @@ interface IpcDeps {
   getWindow: () => BrowserWindow | null;
   showPage: (page: PageId) => void;
   setContentBounds: (rect: Rect) => void;
+  setOverlayOpen: (open: boolean) => void;
 }
 
 export function registerIpc(deps: IpcDeps): void {
@@ -46,6 +47,11 @@ export function registerIpc(deps: IpcDeps): void {
 
   ipcMain.handle(IPC.NavSetContentBounds, (_e, rect: Rect) => {
     deps.setContentBounds(rect);
+    return true;
+  });
+
+  ipcMain.handle(IPC.NavSetOverlay, (_e, open: unknown) => {
+    deps.setOverlayOpen(open === true);
     return true;
   });
 

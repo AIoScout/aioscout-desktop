@@ -26,6 +26,8 @@ export class WindowManager {
   private training: WebContentsView | null = null;
   private active: PageId | null = null;
   private bounds: Rect = { x: 0, y: 0, width: 0, height: 0 };
+  /** A shell-drawn modal (Licenses dialog, EULA gate) is open. */
+  private overlayOpen = false;
 
   constructor() {
     // One merged title bar: the shell's topbar doubles as the drag region.
@@ -72,6 +74,34 @@ export class WindowManager {
     return this.active;
   }
 
+  private activeView(): WebContentsView | null {
+    if (this.active === 'coding') return this.coding;
+    if (this.active === 'training') return this.training;
+    return null;
+  }
+
+  /**
+   * The shell renderer draws its modals (Licenses dialog, EULA gate) in the
+   * base layer, which every subpage WebContentsView sits on top of — so on
+   * the training / coding pages they would be covered by the subpage. While
+   * one is open the active subpage view is hidden instead of detached: the
+   * page keeps running (serial monitor, live training) and reappears on top
+   * of the same shell when the modal closes.
+   */
+  setOverlayOpen(open: boolean): void {
+    this.overlayOpen = open;
+    const view = this.activeView();
+    if (view && !view.webContents.isDestroyed()) view.setVisible(!open);
+    if (open) {
+      // Keyboard focus may still be in the (now hidden) subpage.
+      try {
+        this.main.webContents.focus();
+      } catch {
+        /* window gone */
+      }
+    }
+  }
+
   get codingUrl(): string | null {
     return this.coding ? this.coding.webContents.getURL() : null;
   }
@@ -105,6 +135,9 @@ export class WindowManager {
     }
     this.applyBounds(view);
     this.active = page;
+    // A view attached while a shell modal is open (e.g. the training backend
+    // finishing its boot behind the Licenses dialog) must stay behind it.
+    view.setVisible(!this.overlayOpen);
 
     // WebContentsView's document.visibilityState does not reliably flip
     // when the view is re-attached, so tell the coding page explicitly —

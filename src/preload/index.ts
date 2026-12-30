@@ -16,6 +16,9 @@ const api = {
     },
     setContentBounds(rect: Rect): Promise<boolean> {
       return ipcRenderer.invoke(IPC.NavSetContentBounds, rect);
+    },
+    setOverlayOpen(open: boolean): Promise<boolean> {
+      return ipcRenderer.invoke(IPC.NavSetOverlay, open);
     }
   },
   settings: {

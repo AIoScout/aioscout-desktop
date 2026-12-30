@@ -146,6 +146,8 @@ window.aioscout.on.trainingProgress((p) => {
   reportBounds();
   // Default landing page is the index; tell main so it detaches subpage views.
   window.aioscout.nav.show('home');
+  // A renderer reload forgets the overlay state on the main side too.
+  syncOverlay();
 })();
 
 
@@ -224,23 +226,58 @@ async function initEula() {
   licEls.gateText.innerHTML = renderMarkdown(eulaText);
   licEls.excerpt.innerHTML = renderMarkdown(eulaText.split('\n').slice(0, 6).join('\n'));
   if (!state.accepted) {
-    licEls.gate.hidden = false;
+    showGate();
   }
 }
 
 function acceptEula() {
   window.aioscout.eula.accept();
+  hideGate();
+}
+
+// The EULA gate and the Licenses dialog are painted by the shell renderer,
+// in the layer underneath the embedded training / block-coding views. Report
+// whether one is showing so the main process can hide the active subpage
+// for that time; otherwise the overlays are only visible on the index page.
+function syncOverlay() {
+  window.aioscout.nav.setOverlayOpen(!licEls.gate.hidden || !licEls.dialog.hidden);
+}
+
+function showGate() {
+  licEls.gate.hidden = false;
+  syncOverlay();
+}
+
+function hideGate() {
   licEls.gate.hidden = true;
+  syncOverlay();
+}
+
+function showDialog() {
+  licEls.dialog.hidden = false;
+  syncOverlay();
+}
+
+function hideDialog() {
+  licEls.dialog.hidden = true;
+  syncOverlay();
 }
 
 if (licEls.accept) {
   licEls.accept.addEventListener('click', acceptEula);
   licEls.decline.addEventListener('click', () => window.aioscout.app.quit());
-  licEls.licensesLink.addEventListener('click', () => { licEls.dialog.hidden = false; });
-  licEls.navLicenses.addEventListener('click', () => { licEls.dialog.hidden = false; });
-  licEls.dialogClose.addEventListener('click', () => { licEls.dialog.hidden = true; });
-  licEls.openEula.addEventListener('click', () => { licEls.dialog.hidden = true; licEls.gate.hidden = false; licEls.gateText.focus(); });
-  licEls.dialog.addEventListener('click', (e) => { if (e.target === licEls.dialog) licEls.dialog.hidden = true; });
+  licEls.licensesLink.addEventListener('click', showDialog);
+  licEls.navLicenses.addEventListener('click', showDialog);
+  licEls.dialogClose.addEventListener('click', hideDialog);
+  licEls.openEula.addEventListener('click', () => {
+    licEls.dialog.hidden = true;
+    licEls.gate.hidden = false;
+    licEls.gateText.focus();
+    syncOverlay();
+  });
+  licEls.dialog.addEventListener('click', (e) => {
+    if (e.target === licEls.dialog) hideDialog();
+  });
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-ext]');
     if (a) { e.preventDefault(); openExternal(a.dataset.ext); }

@@ -299,7 +299,8 @@ function boot(): void {
     models,
     getWindow: () => windows?.main ?? null,
     showPage,
-    setContentBounds: (rect) => windows?.setContentBounds(rect)
+    setContentBounds: (rect) => windows?.setContentBounds(rect),
+    setOverlayOpen: (open) => windows?.setOverlayOpen(open)
   });
 
   // The renderer loads the shell immediately (it is also the splash screen).
