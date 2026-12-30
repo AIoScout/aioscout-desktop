@@ -153,14 +153,18 @@ window.aioscout.on.trainingProgress((p) => {
 
 // ── Minimal markdown → HTML for license texts ────────────────────────
 // The shell is sandboxed with no dependencies, so this covers the subset
-// the EULA uses: headings, bold/italic, bullets and bare URLs. Input is
-// escaped first; the output only contains markup generated here.
+// the EULA uses: headings, bold/italic, bullets and links (bare URLs and
+// `<https://…>` autolinks). Input is escaped first; the output only
+// contains markup generated here.
 function renderMarkdown(md) {
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const inline = (t) =>
     esc(t)
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+      // Autolink brackets must go before the URL rule, or the closing
+      // bracket ends up inside the link target.
+      .replace(/&lt;(https?:\/\/[^\s]+?)&gt;/g, '$1')
       .replace(/(https?:\/\/[^\s)]+)/g, '<a href="#" data-ext="$1">$1</a>');
   const out = [];
   let list = null;
