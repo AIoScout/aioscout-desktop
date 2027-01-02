@@ -53,14 +53,15 @@ works without it; Compile then ends in `Compile failed`.
 ### 1. Check out the repos
 
 ```bash
-git clone -b fix/monitor-p4-titlebar https://github.com/AIoScout/aioscout-desktop.git
-git clone -b fix/serial-reconnect-p4-partition https://github.com/AIoScout/mixly_lite.git
+git clone https://github.com/AIoScout/aioscout-desktop.git
+git clone https://github.com/AIoScout/mixly_lite.git
 git clone -b feat/ui-simplify https://github.com/AIoScout/Google-Teachable-Machine-TFLite-model-training.git
 git clone -b feat/ui-simplify https://github.com/AIoScout/Aitraining.git Google-Teachable-Machine-TFLite-model-training/AItraining
 ```
 
-These branches carry the v2 UI and are not merged yet; switch to the default
-branches once they are. The last line stands in for
+The last two lines check out `feat/ui-simplify`, which carries the v2 UI of the
+AI Training app and is not merged yet; drop `-b feat/ui-simplify` once it is.
+The last line stands in for
 `git submodule update --init`: `AItraining` is a submodule whose recorded
 URL is Koil's upstream repo, which does not have AIoScout's commits.
 
