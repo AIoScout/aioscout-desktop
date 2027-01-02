@@ -16,7 +16,7 @@ aioscout-desktop (Electron shell)
 │   ├── services/training.ts  — spawns the AItraining Python launcher --headless
 │   └── windowManager.ts      — sandboxed WebContentsViews per subpage (no nodeIntegration:
 │                               the mixly frontend must stay in web/web-socket mode)
-├── renderer (shell UI, DESIGN.md visual language)
+├── renderer (shell UI)
 └── preload (contextBridge IPC)
 ```
 
@@ -26,21 +26,120 @@ WebContentsViews at them.
 
 ## Dev setup
 
-Requires sibling checkouts of [`mixly_lite`](../mixly_lite) (branch
-`feat/tflite-model-v2`) and
-[`Google-Teachable-Machine-TFLite-model-training`](../Google-Teachable-Machine-TFLite-model-training)
-with its Python `.venv` built (Python 3.11). `arduino-cli` on PATH.
+The shell is thin: everything on screen comes from two sibling checkouts, so
+a dev tree is three repos side by side. `dev.config.json` finds them by
+relative path, which is why the folder names matter.
+
+```
+aioscout/                                  any name; keep the path short on Windows
+├── aioscout-desktop/                      this repo: Electron shell
+├── mixly_lite/                            Block Coding frontend + compile/upload server
+└── Google-Teachable-Machine-TFLite-model-training/
+    ├── AIoScout_UI_Shell.html             AI Training UI shell
+    └── AItraining/                        AI Training backend (Python)
+```
+
+### Prerequisites
+
+| | macOS | Windows |
+|---|---|---|
+| Git | Command Line Tools or Homebrew | Git for Windows, after `git config --global core.longpaths true` |
+| Node | 22.12 or newer (CI uses 24) | same |
+| Python | 3.11 (`brew install python@3.11` or python.org) | 3.11 from python.org, with "Add python.exe to PATH" checked |
+
+`arduino-cli` is only needed to compile or upload to a car. Every screen
+works without it; Compile then ends in `Compile failed`.
+
+### 1. Check out the repos
 
 ```bash
-cp dev.config.example.json dev.config.json   # adjust paths if needed
+git clone https://github.com/AIoScout/aioscout-desktop.git
+git clone https://github.com/AIoScout/mixly_lite.git
+git clone -b feat/ui-simplify https://github.com/AIoScout/Google-Teachable-Machine-TFLite-model-training.git
+git clone -b feat/ui-simplify https://github.com/AIoScout/Aitraining.git Google-Teachable-Machine-TFLite-model-training/AItraining
+```
+
+The last two lines check out `feat/ui-simplify`, which carries the v2 UI of the
+AI Training app and is not merged yet; drop `-b feat/ui-simplify` once it is.
+The last line stands in for
+`git submodule update --init`: `AItraining` is a submodule whose recorded
+URL is Koil's upstream repo, which does not have AIoScout's commits.
+
+### 2. Block Coding backend
+
+```bash
+cd mixly_lite
+npm install
+npm run build:boards:arduino
+```
+
+`build:boards:arduino` generates `boards/default/` from `boards/default_src/`
+(it is not committed). The editor loads its board package from there, so
+without this step Block Coding opens on an empty page. The
+`git submodule update --init` from the Mixly README (P4 camera library) is
+only for AI Eye firmware compiles.
+
+### 3. AI Training backend
+
+macOS:
+
+```bash
+cd Google-Teachable-Machine-TFLite-model-training/AItraining
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+cd Google-Teachable-Machine-TFLite-model-training\AItraining
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+This downloads TensorFlow, so allow a few minutes. Skip the step to look at
+the shell and Block Coding only; the AI Training tab then stays on its
+loading panel and ends in a failed state.
+
+### 4. Run the shell
+
+```bash
+cd ../../aioscout-desktop
+cp dev.config.example.json dev.config.json
+```
+
+(`cp` exists in PowerShell too; cmd users need `copy`.) On Windows the
+interpreter is at a different path: in `dev.config.json` set
+`"trainingPython"` to
+`"../Google-Teachable-Machine-TFLite-model-training/AItraining/.venv/Scripts/python.exe"`.
+
+```bash
 npm install
 npm run dev
 ```
+
+### First run
+
+- `npm run dev` downloads the Electron binary the first time. `npm install` alone does not, so a missing `node_modules/electron/dist` is normal.
+- The AI Training backend needs 30–80 s to come up while TensorFlow loads; its tab shows a progress panel until then.
+- The Connected pill in Block Coding is the editor's link to its local compile service, not a car.
+- Both backends log to `userData/logs` (`~/Library/Application Support/AIoScout/logs`, `%APPDATA%\AIoScout\logs`). When the training backend fails, its panel links there through Show logs.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `npm.ps1 cannot be loaded` (Windows PowerShell 5.1) | Use `npm.cmd`, or run in PowerShell 7 or cmd |
+| `py` is not recognized | Use `python -m venv .venv` |
+| Block Coding opens on an empty page | `npm run build:boards:arduino` was skipped in `mixly_lite` |
+| `git submodule update` fails on `AItraining` | Expected; clone `AIoScout/Aitraining` as in step 1 |
+| Training backend fails on Windows with missing DLLs | Install the Microsoft Visual C++ Redistributable 2015–2022 (x64) |
 
 ## Scripts
 
 - `npm run dev` — run the app with HMR
 - `npm run typecheck` — TS check
+- `npm run build` — production build to `out/` (start it with `npx electron .`)
 - `npm run dist:mac` / `dist:win` — package (needs sidecar resources, see below)
 
 ## Packaging
